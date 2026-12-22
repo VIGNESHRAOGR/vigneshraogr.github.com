@@ -1,0 +1,848 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>VR Vault | Photos</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #101114;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        /* Header */
+
+        header {
+            background: #191a1f;
+            padding: 20px 5%;
+            border-bottom: 1px solid #303036;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: #ff8c32;
+        }
+
+        .back-btn {
+            background: #292a30;
+            color: white;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #383940;
+        }
+
+        /* Main Container */
+
+        .container {
+            width: 92%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        .page-title {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #a0a0a8;
+            margin-bottom: 25px;
+        }
+
+        /* Statistics */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #191a1f;
+            border: 1px solid #303036;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .stat-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff8c32;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-label {
+            color: #a0a0a8;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        /* Data Saver */
+
+        .data-saver {
+            background: #191a1f;
+            border-left: 4px solid #ff8c32;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .data-saver h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .data-saver p {
+            font-size: 13px;
+            color: #a0a0a8;
+            line-height: 1.6;
+        }
+
+        /* Search and Toolbar */
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 180px;
+            background: #191a1f;
+            color: white;
+            border: 1px solid #303036;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-box:focus {
+            border-color: #ff8c32;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 15px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #ff8c32;
+            color: #101114;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            background: #ffa45d;
+        }
+
+        .btn-secondary {
+            background: #292a30;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #383940;
+        }
+
+        .active {
+            background: #ff8c32;
+            color: #101114;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-title span {
+            color: #a0a0a8;
+            font-size: 14px;
+        }
+
+        /* Photo Gallery */
+
+        .gallery {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fill, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .photo-card {
+            background: #191a1f;
+            border: 1px solid #303036;
+            border-radius: 12px;
+            overflow: hidden;
+            min-width: 0;
+            transition: border-color 0.2s;
+        }
+
+        .photo-card:hover {
+            border-color: #ff8c32;
+        }
+
+        .photo-preview {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #24252b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #a0a0a8;
+            padding: 15px;
+        }
+
+        .placeholder-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .placeholder p {
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .photo-info {
+            padding: 15px;
+            min-width: 0;
+        }
+
+        .photo-name {
+            font-size: 14px;
+            font-weight: bold;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 8px;
+        }
+
+        .photo-size {
+            color: #a0a0a8;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .photo-location {
+            color: #a0a0a8;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+            margin-bottom: 15px;
+        }
+
+        .photo-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .photo-actions .btn {
+            flex: 1;
+            font-size: 12px;
+            padding: 10px;
+        }
+
+        /* List View */
+
+        .gallery.list-view {
+            grid-template-columns: 1fr;
+        }
+
+        .list-view .photo-card {
+            display: flex;
+            align-items: center;
+        }
+
+        .list-view .photo-preview {
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
+        }
+
+        .list-view .placeholder-icon {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        .list-view .placeholder p {
+            display: none;
+        }
+
+        .list-view .placeholder .btn {
+            font-size: 10px;
+            padding: 6px;
+        }
+
+        .list-view .photo-info {
+            flex: 1;
+        }
+
+        .list-view .photo-actions {
+            justify-content: flex-end;
+        }
+
+        .list-view .photo-actions .btn {
+            flex: 0 1 auto;
+        }
+
+        /* Empty State */
+
+        .empty-state {
+            background: #191a1f;
+            border: 1px solid #303036;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h2 {
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            color: #a0a0a8;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        footer {
+            text-align: center;
+            padding: 35px 15px;
+            color: #777780;
+            font-size: 13px;
+        }
+
+        /* Mobile Responsive */
+
+        @media (max-width: 600px) {
+
+            header {
+                padding: 16px;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .container {
+                width: 94%;
+                margin: 20px auto;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 21px;
+            }
+
+            .gallery {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .photo-info {
+                padding: 10px;
+            }
+
+            .photo-actions {
+                flex-direction: column;
+            }
+
+            .list-view .photo-preview {
+                width: 95px;
+                height: 110px;
+            }
+
+            .placeholder-icon {
+                font-size: 32px;
+            }
+
+            .placeholder .btn {
+                font-size: 11px;
+                padding: 8px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <div class="logo">VR VAULT.</div>
+
+        <a href="{{ url_for('dashboard') }}"
+           class="back-btn">
+            ← Dashboard
+        </a>
+
+    </header>
+
+    <main class="container">
+
+        <h1 class="page-title">🖼️ My Photos</h1>
+
+        <p class="subtitle">
+            All your memories in one place.
+        </p>
+
+        <!-- Photo Statistics -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+
+                <div class="stat-icon">🖼️</div>
+
+                <div class="stat-value">
+                    {{ photos | length }}
+                </div>
+
+                <div class="stat-label">
+                    Total Photos
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-icon">💾</div>
+
+                <div class="stat-value">
+                    {{ total_photo_size }}
+                </div>
+
+                <div class="stat-label">
+                    Photo Storage
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Data Saver -->
+
+        <section class="data-saver">
+
+            <div>
+
+                <h3>🛡️ Data Saver Mode</h3>
+
+                <p>
+                    Thumbnails are loaded only when requested.
+                    Original photos remain unchanged.
+                </p>
+
+            </div>
+
+            <button class="btn btn-primary"
+                    onclick="loadVisibleThumbnails()">
+
+                Load Visible Thumbnails
+
+            </button>
+
+        </section>
+
+        <!-- Search and View Controls -->
+
+        <section class="toolbar">
+
+            <input type="search"
+                   id="photoSearch"
+                   class="search-box"
+                   placeholder="Search photos..."
+                   aria-label="Search photos"
+                   oninput="searchPhotos()">
+
+            <button id="gridButton"
+                    class="btn btn-secondary active"
+                    onclick="setView('grid')">
+
+                ▦ Grid
+
+            </button>
+
+            <button id="listButton"
+                    class="btn btn-secondary"
+                    onclick="setView('list')">
+
+                ☰ List
+
+            </button>
+
+        </section>
+
+        <div class="section-title">
+
+            <h2>All Photos</h2>
+
+            <span id="photoCount">
+                {{ photos | length }} photos
+            </span>
+
+        </div>
+
+        <!-- Gallery -->
+
+        <section class="gallery" id="photoGallery">
+
+            {% for photo in photos %}
+
+                <article class="photo-card"
+                         data-name="{{ photo.name }}"
+                         data-location="{{ photo.location }}">
+
+                    <div class="photo-preview">
+
+                        <div class="placeholder">
+
+                            <div class="placeholder-icon">
+                                🖼️
+                            </div>
+
+                            <p>Thumbnail not loaded</p>
+
+                            <button class="btn btn-secondary"
+                                    onclick="loadThumbnail(this.closest('.photo-card'))">
+
+                                Load Photo
+
+                            </button>
+
+                        </div>
+
+                        <img class="thumbnail hidden"
+                             data-src="{{ photo.thumbnail_url }}"
+                             alt="{{ photo.name }}"
+                             decoding="async">
+
+                    </div>
+
+                    <div class="photo-info">
+
+                        <div class="photo-name"
+                             title="{{ photo.name }}">
+
+                            {{ photo.name }}
+
+                        </div>
+
+                        <div class="photo-size">
+
+                            {{ photo.size }}
+
+                        </div>
+
+                        <div class="photo-location">
+
+                            📁 {{ photo.location }}
+
+                        </div>
+
+                        <div class="photo-actions">
+
+                            <a href="{{ photo.preview_url }}"
+                               class="btn btn-secondary">
+
+                                👁 View
+
+                            </a>
+
+                            <a href="{{ photo.download_url }}"
+                               class="btn btn-primary">
+
+                                ⬇ Download
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">🖼️</div>
+
+                    <h2>No Photos Found</h2>
+
+                    <p>
+                        Upload photos to your dashboard
+                        or My Files folders to display
+                        them here.
+                    </p>
+
+                    <a href="{{ url_for('dashboard') }}"
+                       class="btn btn-primary">
+
+                        Go to Dashboard
+
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <div id="noResults"
+             class="empty-state hidden">
+
+            <div class="empty-icon">🔍</div>
+
+            <h2>No Matching Photos</h2>
+
+            <p>Try searching with a different filename.</p>
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        VR VAULT • Personal Photo Gallery
+
+    </footer>
+
+    <script>
+
+        function loadThumbnail(card) {
+
+            const image = card.querySelector(".thumbnail");
+
+            const placeholder =
+                card.querySelector(".placeholder");
+
+            const message = placeholder.querySelector("p");
+
+            const button = placeholder.querySelector("button");
+
+            if (image.dataset.loaded === "true" ||
+                image.dataset.loading === "true") {
+                return;
+            }
+
+            if (!image.dataset.src) {
+                message.textContent = "Thumbnail unavailable.";
+                return;
+            }
+
+            image.dataset.loading = "true";
+
+            message.textContent = "Loading...";
+
+            button.disabled = true;
+
+            image.onload = function () {
+
+                image.dataset.loaded = "true";
+
+                image.dataset.loading = "false";
+
+                image.classList.remove("hidden");
+
+                placeholder.classList.add("hidden");
+
+                button.disabled = false;
+
+            };
+
+            image.onerror = function () {
+
+                image.dataset.loading = "false";
+
+                message.textContent =
+                    "Unable to load thumbnail.";
+
+                button.disabled = false;
+
+                button.textContent = "Retry";
+
+                image.removeAttribute("src");
+
+            };
+
+            image.src = image.dataset.src;
+
+        }
+
+        function loadVisibleThumbnails() {
+
+            document.querySelectorAll(".photo-card")
+                .forEach(card => {
+
+                    const rect =
+                        card.getBoundingClientRect();
+
+                    const inViewport =
+                        rect.bottom > 0 &&
+                        rect.top < window.innerHeight;
+
+                    if (!card.classList.contains("hidden") &&
+                        inViewport) {
+
+                        loadThumbnail(card);
+
+                    }
+
+                });
+
+        }
+
+        function searchPhotos() {
+
+            const search = document
+                .getElementById("photoSearch")
+                .value.toLowerCase().trim();
+
+            const cards =
+                document.querySelectorAll(".photo-card");
+
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+
+                const name =
+                    card.dataset.name.toLowerCase();
+
+                const location =
+                    card.dataset.location.toLowerCase();
+
+                const matches =
+                    name.includes(search) ||
+                    location.includes(search);
+
+                card.classList.toggle("hidden", !matches);
+
+                if (matches) {
+                    visibleCount++;
+                }
+
+            });
+
+            document.getElementById("photoCount")
+                .textContent = visibleCount + " photos";
+
+            document.getElementById("noResults")
+                .classList.toggle(
+                    "hidden",
+                    visibleCount !== 0 || cards.length === 0
+                );
+
+        }
+
+        function setView(mode) {
+
+            const gallery =
+                document.getElementById("photoGallery");
+
+            const gridButton =
+                document.getElementById("gridButton");
+
+            const listButton =
+                document.getElementById("listButton");
+
+            const isList = mode === "list";
+
+            gallery.classList.toggle("list-view", isList);
+
+            gridButton.classList.toggle("active", !isList);
+
+            listButton.classList.toggle("active", isList);
+
+        }
+
+    </script>
+
+</body>
+
+</html>

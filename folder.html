@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VR Vault | {{ folder_name }}</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #101114;
+    color: white;
+    padding: 30px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    overflow-wrap: anywhere;
+}
+
+h1 span {
+    color: #ff7900;
+}
+
+.back {
+    color: #ff7900;
+    text-decoration: none;
+}
+
+.breadcrumb {
+    color: #999;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.breadcrumb a {
+    color: #ff7900;
+    text-decoration: none;
+}
+
+.upload-box {
+    background: #1c1c21;
+    border: 1px dashed #555;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.upload-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.upload-box p {
+    color: #999;
+    margin: 12px 0;
+}
+
+.file-input {
+    max-width: 100%;
+    margin: 20px 0;
+    color: #ccc;
+}
+
+.file-input::file-selector-button {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.orange-btn {
+    background: #ff8c32;
+    color: #111318;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.orange-btn:hover {
+    background: #ffa34f;
+}
+
+.search {
+    width: 100%;
+    padding: 14px;
+    margin: 20px 0;
+    background: #1c1c21;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: white;
+}
+
+.files {
+    background: #1c1c21;
+    border: 1px solid #303036;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.file-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 5px;
+    border-bottom: 1px solid #333;
+}
+
+.file-row:last-child {
+    border-bottom: none;
+}
+
+.file-name {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.file-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.file-size {
+    color: #999;
+    font-size: 14px;
+}
+
+.empty-message {
+    color: #999;
+    padding: 25px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+.view-btn {
+    background: transparent;
+    color: #ff8c32;
+    border: 1px solid #ff8c32;
+}
+
+.view-btn:hover {
+    background: #ff8c32;
+    color: #101114;
+}
+
+.delete-btn {
+    background: #dc2626;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.delete-btn:hover {
+    background: #b91c1c;
+}
+
+.delete-form {
+    margin: 0;
+    display: inline-block;
+}
+
+@media(max-width: 600px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .file-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .upload-box {
+        padding: 20px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <h1>📁 <span>{{ folder_name }}</span></h1>
+
+    <a href="{{ url_for('my_files') }}" class="back">
+        ← My Files
+    </a>
+
+</div>
+
+<div class="breadcrumb">
+
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+    /
+
+    <a href="{{ url_for('my_files') }}">My Files</a>
+
+    / {{ folder_name }}
+
+</div>
+
+<section class="upload-box">
+
+    <div class="upload-icon">📤</div>
+
+    <h2>Upload Files to {{ folder_name }}</h2>
+
+    <p>Select one or multiple files from your device.</p>
+
+    <form action="{{ url_for('upload_to_folder', folder_name=folder_name) }}"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <input type="hidden"
+               name="folder_token"
+               value="{{ session['folder_token'] }}">
+
+        <input type="file"
+       name="file"
+       class="file-input"
+       multiple
+       required>
+
+        <br>
+
+        <button type="submit" class="orange-btn">
+            + Upload Files
+        </button>
+
+    </form>
+
+    <p style="font-size: 12px;">
+        Upload request limit: 30GB
+    </p>
+
+</section>
+
+<h2>Files ({{ files | length }})</h2>
+
+<input type="text"
+       class="search"
+       id="search"
+       placeholder="Search files in this folder..."
+       aria-label="Search files">
+
+<section class="files">
+
+    {% for file in files %}
+
+    <div class="file-row">
+
+        <span class="file-name">
+            📄 {{ file.name }}
+        </span>
+
+        <div class="file-actions">
+
+            <span class="file-size">
+                {{ file.size }} KB
+            </span>
+
+            <a href="{{ url_for('preview_from_folder', folder_name=folder_name, filename=file.stored_name) }}"
+               class="orange-btn view-btn">👁 View</a>
+
+            <a href="{{ url_for('download_from_folder', folder_name=folder_name, filename=file.stored_name) }}"
+               class="orange-btn">⬇ Download</a>
+
+            <form action="{{ url_for('delete_from_folder', folder_name=folder_name, filename=file.stored_name) }}"
+                  method="POST" class="delete-form"
+                  onsubmit="return confirm('Are you sure you want to permanently delete this file?');">
+                <input type="hidden" name="folder_token" value="{{ session['folder_token'] }}">
+                <button type="submit" class="delete-btn">🗑 Delete</button>
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-message">
+
+        <div style="font-size: 40px;">📂</div>
+
+        This folder is empty.
+
+        <br>
+
+        Upload your first file using the upload section above.
+
+    </div>
+
+    {% endfor %}
+
+</section>
+
+<script>
+
+document.getElementById("search").addEventListener("input", function() {
+
+    let searchText = this.value.toLowerCase();
+
+    document.querySelectorAll(".file-row").forEach(function(file) {
+
+        let fileName = file.querySelector(".file-name")
+                           .textContent.toLowerCase();
+
+        file.style.display = fileName.includes(searchText)
+            ? ""
+            : "none";
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

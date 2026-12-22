@@ -50,6 +50,24 @@
             color: #ff8c32;
         }
 
+        .logout-button {
+    width: 100%;
+    background: #ff8c32;
+    color: #111318;
+    padding: 13px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
+}
+
+.logout-button:hover {
+    background: #f0ad69;
+}
+
         .main {
             margin-left: 230px;
             padding: 35px;
@@ -92,7 +110,7 @@
         }
 
         .storage-used {
-            width: 35%;
+            width: 0%;
             height: 100%;
             background: #ff8c32;
         }
@@ -179,7 +197,25 @@
             border-bottom: none;
         }
 
+        .view-btn {
+            border: 1px solid #ff8c32;
+            color: #ff8c32;
+            padding: 8px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .view-btn:hover, .view-btn:focus-visible {
+            background: #ff8c32;
+            color: #111318;
+        }
+        .storage-info { flex-wrap: wrap; gap: 8px; }
+        @media (max-width: 600px) {
+            .file-row { flex-direction: column; }
+        }
         .file-name {
+            overflow-wrap: anywhere;
+            min-width: 0;
             color: #f5f5f5;
         }
 
@@ -224,19 +260,37 @@
 <body>
 
     <!-- Sidebar -->
-    <aside class="sidebar">
+    
+<aside class="sidebar">
 
-        <div class="logo">VR VAULT.</div>
+    <div class="logo">VR VAULT.</div>
 
-        <a href="dashboard.html" class="active">🏠 Dashboard</a>
-        <a href="myfiles.html">📁 My Files</a>
-        <a href="photos.html">🖼️ Photos</a>
-        <a href="videos.html">🎥 Videos</a>
-        <a href="backups.html">📱 Phone Backup</a>
-        <a href="whatsapp.html">💾 WhatsApp Backup</a>
-        <a href="settings.html">⚙️ Settings</a>
+    <a href="dashboard.html" class="active">🏠 Dashboard</a>
+    <a href="myfiles.html">📁 My Files</a>
+    <a href="{{ url_for('photos_gallery') }}">🖼️ Photos</a>
+    <a href="videos.html">🎥 Videos</a>
+    <a href="backups.html">📱 Phone Backup</a>
+    <a href="whatsapp.html">💾 WhatsApp Backup</a>
+    <a href="settings.html">⚙️ Settings</a>
 
-    </aside>
+    <form action="/logout" method="POST">
+        <button type="submit" style="
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            background: #ff8c32;
+            color: #111318;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        ">
+            🚪 Logout
+        </button>
+    </form>
+
+</aside>
+
 
     <!-- Main Dashboard -->
     <main class="main">
@@ -251,19 +305,22 @@
 
             <h2>Storage Overview</h2>
 
-            <p>External Storage</p>
+            <p>Storage drive capacity</p>
 
-            <div class="storage-bar">
-                <div class="storage-used"></div>
-            </div>
+           <div class="storage-bar">
+    <div class="storage-used"
+         id="storageUsed"
+         data-percent="{{ storage_info.percent }}">
+    </div>
+</div>
 
             <div class="storage-info">
-                <span>26 GB Used</span>
-                <span>74.5 GB Total</span>
+                <span>{{ storage_info.used }} GiB used</span>
+                <span>{{ storage_info.total }} GiB total</span>
             </div>
 
             <p style="margin-top:15px;color:#ff8c32;">
-                48.5 GB Available
+                {{ storage_info.free }} GiB free · {{ storage_info.percent }}% used
             </p>
 
         </section>
@@ -274,19 +331,19 @@
             <div class="card">
                 <div class="icon">📄</div>
                 <h3>Documents</h3>
-                <p>12 Files</p>
+                <p>2 files</p>
             </div>
 
             <div class="card">
                 <div class="icon">🖼️</div>
                 <h3>Photos</h3>
-                <p>150 Files</p>
+                <p>1 file</p>
             </div>
 
             <div class="card">
                 <div class="icon">🎥</div>
                 <h3>Videos</h3>
-                <p>24 Files</p>
+                <p></p>
             </div>
 
             <div class="card">
@@ -302,40 +359,112 @@
 
         <section class="upload-box">
 
-            <h3>📤 Upload your files</h3>
+    <h3>📤 Upload your files</h3>
 
-            <p>Select files to add to your personal vault.</p>
+    <p>Select files to add to your personal vault.</p>
 
-            <button class="upload-button"
-                    onclick="alert('File uploading will be enabled when we connect PHP and your hard disk.')">
-                Choose Files
-            </button>
+    <form action="{{ url_for('upload_file') }}"
+      method="POST"
+      enctype="multipart/form-data">
 
-        </section>
+    <input type="file"
+           name="file"
+           multiple
+           required
+           style="margin: 15px 0;">
+
+    <br>
+
+    <button type="submit" class="upload-button">
+        Upload Files
+    </button>
+
+</form>
+
+</section>
 
         <!-- Recent files -->
         <h2 class="section-title">Recent Files</h2>
 
         <section class="files">
 
-            <div class="file-row">
-                <span class="file-name">📄 Resume.pdf</span>
-                <span class="file-size">2.4 MB</span>
-            </div>
+    {% for file in files %}
 
-            <div class="file-row">
-                <span class="file-name">🖼️ Family_Photo.jpg</span>
-                <span class="file-size">4.8 MB</span>
-            </div>
+    <div class="file-row">
 
-            <div class="file-row">
-                <span class="file-name">📄 Notes.docx</span>
-                <span class="file-size">850 KB</span>
-            </div>
+        <span class="file-name">
+            📄 {{ file.name }}
+        </span>
 
-        </section>
+        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
 
+            <span class="file-size">
+                {{ file.size }} KB
+            </span>
+
+            <a href="{{ url_for('preview_file', filename=file.stored_name) }}"
+               class="view-btn">👁 View</a>
+
+            <a href="{{ url_for('download_file', filename=file.stored_name) }}"
+               style="background: #ff8c32;
+                      color: #111318;
+                      padding: 8px 15px;
+                      border-radius: 6px;
+                      text-decoration: none;
+                      font-weight: bold;">
+                ⬇ Download
+            </a>
+
+            <form action="{{ url_for('delete_file', filename=file.stored_name) }}"
+                  method="POST"
+                  style="margin: 0;"
+                  onsubmit="return confirm('Are you sure you want to permanently delete this file?');">
+
+                <input type="hidden"
+                       name="delete_token"
+                       value="{{ session['delete_token'] }}">
+
+                <button type="submit"
+                        style="background: #dc3545;
+                               color: white;
+                               padding: 8px 15px;
+                               border: none;
+                               border-radius: 6px;
+                               font-weight: bold;
+                               cursor: pointer;">
+                    🗑 Delete
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="file-row">
+        <span class="file-name">
+            No files uploaded yet.
+        </span>
+    </div>
+
+    {% endfor %}
+
+</section>
     </main>
 
+
+    <script>
+    const storageUsed = document.getElementById("storageUsed");
+
+    if (storageUsed) {
+        const percent = Number(storageUsed.dataset.percent);
+
+        storageUsed.style.width = Number.isFinite(percent)
+            ? Math.max(0, Math.min(100, percent)) + "%"
+            : "0%";
+    }
+</script>
 </body>
 </html>
